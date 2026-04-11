@@ -1,0 +1,2781 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<aiml version="2.0">
+
+<!--
+=======================================================================
+  ADIDAS ASSISTANT - VERSION 5.0
+=======================================================================
+  CATALOG REFERENCE (sorted by price):
+  SHOES:
+    Superstar           $50   [casual, white]
+    Lite Racer 2.0        $56   [casual, black]
+    Ghosted.3 Cleats $64   [soccer]
+    Runfalcon                 $70   [running, white]
+    Pureboost 21              $91   [running, black]
+    EQT Golf Shoes  $110  [golf]
+    Five Ten Kestrel Bike     $150  [cycling, black]
+    Hiangle Climbing $160  [climbing]
+
+  CLOTHING:
+    Essentials Tank Top       $20   [top]
+    Beach Shorts              $40   [shorts]
+    3-Stripes Swimsuit$40   [swimwear]
+    Sculpt Tights   $48   [tights]
+    Tiro Windbreaker       $60   [hoodie/jacket, black]
+    Formotion Biker Tights    $60   [tights/shorts]
+    Stripe Polo   $65   [polo/top, blue]
+    Mexico Jersey        $70   [jersey, blue]
+    Inter Miami Jersey        $70   [jersey]
+    Adicross Shorts    $80   [shorts]
+    Cropped Letter Hoodie  $52   [hoodie, white]
+    Essentials Fleece Hoodie $65  [hoodie, pink, women]
+
+  BAGS:
+    Linear Duffel Bag   $55   [bag, black]
+    Tiro Duffel Bag     $60   [bag, burgundy, women]
+
+  ACCESSORIES:
+    Cushioned Mid-Crew Socks  $14
+    Crew Socks       $20
+    Camo Hat       $30
+    Tiro Duffel Bag     $60   [bag, burgundy, women]
+=======================================================================
+  UI CONVENTIONS (v5):
+  • Headers:   ━━━ title + result count + price range ━━━
+  • Items:     bullet + dot-leader + price + [tag] [tag]
+  • Ratings:   ★ 5.0  (compact, not emoji chains)
+  • Footer:    ─── 💬 Quick picks ───
+  • Pagination: [█░░] visual bar
+  • Errors:    ❌ reason + nearest match suggestion
+=======================================================================
+-->
+
+<!-- ===================== -->
+<!-- GREETINGS             -->
+<!-- ===================== -->
+
+<category>
+<pattern>HI</pattern>
+<template>
+👟 Welcome to Adidas Assistant!
+What are you looking for?
+
+  👟 "shoes"
+  👕 "clothing"
+  🎒 "accessories"
+  📋 "help"
+
+💡 Try: "black running shoes under 150"
+</template>
+</category>
+<category><pattern>HELLO</pattern><template><srai>HI</srai></template></category>
+<category><pattern>HEY</pattern><template><srai>HI</srai></template></category>
+<category><pattern>HEY THERE</pattern><template><srai>HI</srai></template></category>
+<category><pattern>HOWDY</pattern><template><srai>HI</srai></template></category>
+<category><pattern>HOW ARE YOU</pattern><template>Doing great! 😊 What are you shopping for?
+
+  👟 "shoes" | 👕 "clothing"</template></category>
+
+<!-- ===================== -->
+<!-- HELP                  -->
+<!-- ===================== -->
+
+<category>
+<pattern>HELP</pattern>
+<template>
+📋 ADIDAS GUIDE
+
+🗂 Browse:
+  "show all products"
+  "shoes" / "clothing" / "accessories"
+
+💲 By Price:
+  "shoes under 100"
+  "shoes between 80 and 200"
+
+🎨 By Color + Type:
+  "black shoes under 100"
+  "white casual shoes"
+
+👟 By Type:
+  shoes: running | casual | gym | soccer
+  clothing: hoodie | shorts | jersey
+
+🔀 Smart Queries:
+  "cheap sneakers for gym"
+  "comfortable for daily use"
+  "something nice for gym"
+  "hiking shoes"
+
+📄 Pages:
+  "shoes under 150" → type "more"
+
+─────────────
+💬 Try: "show all products"
+</template>
+</category>
+<category><pattern>WHAT CAN YOU DO</pattern><template><srai>HELP</srai></template></category>
+<category><pattern>WHAT DO YOU DO</pattern><template><srai>HELP</srai></template></category>
+<category><pattern>COMMANDS</pattern><template><srai>HELP</srai></template></category>
+
+<!-- ===================== -->
+<!-- THANKS / BYE          -->
+<!-- ===================== -->
+
+<category><pattern>THANKS</pattern><template>You're welcome! 😊 Need anything else?
+
+─────────────
+💬 Try: "show all products"</template></category>
+<category><pattern>TQ</pattern><template><srai>THANKS</srai></template></category>
+<category><pattern>THANK YOU</pattern><template><srai>THANKS</srai></template></category>
+<category><pattern>THANK YOU SO MUCH</pattern><template><srai>THANKS</srai></template></category>
+<category><pattern>BYE</pattern><template>Thanks for visiting! Come back soon. 👋</template></category>
+<category><pattern>GOODBYE</pattern><template><srai>BYE</srai></template></category>
+
+<!-- ============================================================ -->
+<!-- LEVEL 5 — EDGE CASES                                        -->
+<!-- ============================================================ -->
+
+<category><pattern>_ UNDER 1</pattern><template>
+❌ Budget too low (min: $14).
+─────────────
+💬 Try: "accessories under 20"</template></category>
+<category><pattern>_ UNDER 3</pattern><template>
+❌ Budget too low (min: $14).
+─────────────
+💬 Try: "accessories under 20"</template></category>
+<category><pattern>_ UNDER 5</pattern><template>
+❌ Budget too low (min: $14).
+─────────────
+💬 Try: "accessories under 20"</template></category>
+<category><pattern>_ UNDER 10</pattern><template>
+❌ Budget too low (min: $14).
+─────────────
+💬 Try: "accessories under 20"</template></category>
+
+<category><pattern>_ BETWEEN 5000 AND _</pattern><template>
+😅 Above our catalog (max: $160).
+─────────────
+💬 Try: "shoes between 100 and 160"</template></category>
+<category><pattern>_ BETWEEN 1000 AND _</pattern><template>
+😅 Above our catalog (max: $160).
+─────────────
+💬 Try: "show all shoes"</template></category>
+
+<category><pattern>_ RAINBOW SHOES _</pattern><template>
+❌  No rainbow shoes in stock.
+─────────────
+💬 Try: "show all shoes"</template></category>
+<category><pattern>RAINBOW SHOES</pattern><template>
+❌  No rainbow shoes in stock.
+─────────────
+💬 Try: "show all shoes"</template></category>
+<category><pattern>_ INVISIBLE _</pattern><template>
+😂 Not available!
+─────────────
+💬 Try: "show all products"</template></category>
+<category><pattern>INVISIBLE SHOES</pattern><template>
+😂 Not available!
+─────────────
+💬 Try: "show all shoes" instead.</template></category>
+<category><pattern>GIVE ME INVISIBLE SHOES</pattern><template>
+😂 Not available!
+─────────────
+💬 Try: "show all shoes" instead.</template></category>
+<category><pattern>TRANSPARENT SHOES</pattern><template>
+❌  We don't carry transparent shoes.
+─────────────
+💬 Try: "show all shoes"</template></category>
+<category><pattern>_ TRANSPARENT SHOES _</pattern><template>
+❌  We don't carry transparent shoes.
+─────────────
+💬 Try: "show all shoes"</template></category>
+
+<!-- ============================================================ -->
+<!-- SHOW ALL PRODUCTS                                            -->
+<!-- ============================================================ -->
+
+<category>
+<pattern>SHOW ALL PRODUCTS</pattern>
+<template>
+🛍️  ALL PRODUCTS  (25 items)
+
+👟  SHOES
+─────────────
+  • Superstar — $50 | casual, white
+  • Lite Racer 2.0 — $56 | casual, black
+  • Ghosted.3 Cleats — $64 | soccer
+  • Runfalcon — $70 | running, white
+  • Pureboost 21 — $91 | running, black
+  • EQT Golf Shoes — $110 | golf
+  • Kestrel Shoes — $150 | cycling, black
+  • Hiangle Climbing — $160 | climbing
+
+👕  CLOTHING
+─────────────
+  • Essentials Tank Top — $20 | top
+  • Beach Shorts — $40 | shorts
+  • 3-Stripes Swimsuit — $40 | swimwear
+  • Sculpt Tights — $48 | tights
+  • Cropped Letter Hoodie — $52 | hoodie, white ★ 4.2
+  • Essentials Fleece Hoodie — $65 | hoodie, pink, women
+  • Tiro Windbreaker — $60 | jacket, black
+  • Biker Short Tights — $60 | tights
+  • Stripe Polo — $65 | polo, blue
+  • Mexico Jersey — $70 | jersey, blue
+  • Inter Miami Jersey — $70 | jersey
+  • Adicross Shorts — $80 | shorts
+
+🎒  ACCESSORIES
+─────────────
+  • Mid-Crew Socks — $14
+  • Crew Socks — $20
+  • Camo Hat — $30
+  • Linear Duffel Bag — $55 | bag, black
+  • Tiro Duffel Bag — $60 | bag, burgundy, women
+💬 Try: "black running shoes under 150"
+</template>
+</category>
+<category><pattern>ALL PRODUCTS</pattern><template><srai>SHOW ALL PRODUCTS</srai></template></category>
+<category><pattern>LIST ALL PRODUCTS</pattern><template><srai>SHOW ALL PRODUCTS</srai></template></category>
+<category><pattern>SHOW EVERYTHING</pattern><template><srai>SHOW ALL PRODUCTS</srai></template></category>
+
+<!-- ============================================================ -->
+<!-- SHOW ALL BY CATEGORY                                         -->
+<!-- ============================================================ -->
+
+<category>
+<pattern>SHOW ALL SHOES</pattern>
+<template>
+👟  ALL SHOES  (8 items)
+  • Superstar — $50 | casual, white
+  • Lite Racer 2.0 — $56 | casual, black
+  • Ghosted.3 Cleats — $64 | soccer
+  • Runfalcon — $70 | running, white
+  • Pureboost 21 — $91 | running, black
+  • EQT Golf Shoes — $110 | golf
+  • Kestrel Shoes — $150 | cycling, black
+  • Hiangle Climbing — $160 | climbing
+─────────────
+💬 Try: "running shoes"
+</template>
+</category>
+<category><pattern>ALL SHOES</pattern><template><srai>SHOW ALL SHOES</srai></template></category>
+<category><pattern>LIST ALL SHOES</pattern><template><srai>SHOW ALL SHOES</srai></template></category>
+
+<category>
+<pattern>SHOW ALL CLOTHING</pattern>
+<template>
+👕  ALL CLOTHING  (12 items)
+  • Essentials Tank Top — $20 | top
+  • Beach Shorts — $40 | shorts
+  • 3-Stripes Swimsuit — $40 | swimwear
+  • Sculpt Tights — $48 | tights
+  • Cropped Letter Hoodie — $52 | hoodie, white ★ 4.2
+  • Essentials Fleece Hoodie — $65 | hoodie, pink, women
+  • Tiro Windbreaker — $60 | jacket, black
+  • Biker Short Tights — $60 | tights
+  • Stripe Polo — $65 | polo, blue
+  • Mexico Jersey — $70 | jersey, blue
+  • Inter Miami Jersey — $70 | jersey
+  • Adicross Shorts — $80 | shorts
+─────────────
+💬 Try: "hoodie"
+</template>
+</category>
+<category><pattern>ALL CLOTHING</pattern><template><srai>SHOW ALL CLOTHING</srai></template></category>
+<category><pattern>LIST ALL CLOTHING</pattern><template><srai>SHOW ALL CLOTHING</srai></template></category>
+
+<category>
+<pattern>SHOW ALL ACCESSORIES</pattern>
+<template>
+🎒  ALL ACCESSORIES  (5 items)
+  • Mid-Crew Socks — $14
+  • Crew Socks — $20
+  • Camo Hat — $30
+  • Linear Duffel Bag — $55 | bag, black
+  • Tiro Duffel Bag — $60 | bag, burgundy, women
+💬 Try: "socks"
+</template>
+</category>
+<category><pattern>ALL ACCESSORIES</pattern><template><srai>SHOW ALL ACCESSORIES</srai></template></category>
+<category><pattern>LIST ALL ACCESSORIES</pattern><template><srai>SHOW ALL ACCESSORIES</srai></template></category>
+
+<!-- ============================================================ -->
+<!-- LEVEL 6 — PAGINATION                                        -->
+<!-- ============================================================ -->
+
+<category>
+<pattern>SHOES UNDER 150</pattern>
+<template>
+<think><set name="page">1</set><set name="filter">150</set></think>
+👟  SHOES UNDER $150
+     Page  [█░░]  1 of 3
+  • Superstar — $50 | casual, white
+  • Lite Racer 2.0 — $56 | casual, black
+  • Ghosted.3 Cleats — $64 | soccer
+─────────────
+💬 Type "more" for the next page.
+</template>
+</category>
+
+<category>
+<pattern>MORE</pattern>
+<template>
+<condition name="page">
+  <li value="1">
+    <think><set name="page">2</set></think>
+👟  SHOES UNDER $150
+     Page  [██░]  2 of 3
+  • Runfalcon — $70 | running, white
+  • Pureboost 21 — $91 | running, black
+  • EQT Golf Shoes — $110 | golf
+─────────────
+💬 Type "more" for the next page.
+  </li>
+  <li value="2">
+    <think><set name="page">3</set></think>
+👟  SHOES UNDER $150  [ $150 ]
+     Page  [███]  3 of 3  ✅ Last page
+  • Kestrel Shoes — $150 | cycling, black
+─────────────
+✅  All results shown!
+💬 Try: "running shoes"
+  </li>
+  <li value="3">
+    <think><set name="page">done</set></think>
+✅  No more products. You've seen everything!
+─────────────
+💬 Try: "running shoes"
+  </li>
+  <li>No active search to continue.
+─────────────
+💬 Try: "shoes under 150" first, then type "more".</li>
+</condition>
+</template>
+</category>
+
+<!-- ============================================================ -->
+<!-- LEVEL 7 — ADVANCED COMBOS                                   -->
+<!-- ============================================================ -->
+
+<category>
+<pattern>_ BLACK RUNNING SHOES UNDER _ SORTED BY BEST</pattern>
+<template>
+🔥  BLACK RUNNING SHOES UNDER $<star index="2"/>
+     Ranked by rating  (2 items)
+  1. Pureboost 21 — $91 | ★ 5.0 | running, black
+  2. Kestrel Shoes — $150 | ★ 4.0 | cycling, black
+─────────────
+💬 Try: "black shoes"
+</template>
+</category>
+
+<category>
+<pattern>BLACK RUNNING SHOES UNDER _ SORTED BY BEST</pattern>
+<template>
+🔥  BLACK RUNNING SHOES UNDER $<star/>
+     Ranked by rating  (2 items)
+  1. Pureboost 21 — $91 | ★ 5.0 | running, black
+  2. Kestrel Shoes — $150 | ★ 4.0 | cycling, black
+─────────────
+💬 Try: "black shoes"
+</template>
+</category>
+
+<category>
+<pattern>_ WHITE CASUAL SHOES BETWEEN _ AND _</pattern>
+<template>
+👟  WHITE CASUAL SHOES  [ $<star index="2"/> – $<star index="3"/> ]
+     (2 items found)
+  • Superstar — $50 | casual, white | — great value
+  • Runfalcon — $70 | running, white | — lightweight
+─────────────
+💬 Try: "white shoes"
+</template>
+</category>
+
+<category>
+<pattern>CHEAP WHITE CASUAL SHOES BETWEEN _ AND _</pattern>
+<template>
+👟  WHITE CASUAL SHOES  [ $<star index="1"/> – $<star index="2"/> ]
+     (2 items found)
+  • Superstar — $50 | casual, white | — best value
+  • Runfalcon — $70 | running, white | — lightweight
+─────────────
+💬 Try: "white shoes"
+</template>
+</category>
+
+<category>
+<pattern>_ RUNNING AND CASUAL SHOES UNDER _</pattern>
+<template>
+👟  RUNNING + CASUAL SHOES UNDER $<star index="2"/>
+     (5 items found)
+  [casual]
+  • Superstar — $50 | white
+  • Lite Racer 2.0 — $56 | black
+
+  [running]
+  • Runfalcon — $70 | white
+  • Pureboost 21 — $91 | black
+  • Kestrel Shoes — $150 | black
+─────────────
+💬 Try: "casual shoes"
+</template>
+</category>
+
+<category>
+<pattern>MIX OF RUNNING AND CASUAL SHOES UNDER _</pattern>
+<template><srai>A RUNNING AND CASUAL SHOES UNDER <star/></srai></template>
+</category>
+
+<category>
+<pattern>_ HOODIE AND RUNNING SHOES UNDER _</pattern>
+<template>
+🛍️  BUNDLE  —  HOODIE + RUNNING SHOES
+     Under $<star index="2"/>  (2 items found)
+  👕  [jacket]
+  • Tiro Windbreaker — $60 | black | ✅
+
+  👟  [running]
+  • Runfalcon — $70 | ✅
+
+  ─────────────
+  🧾  Combined total: ~$130
+─────────────
+💬 Try: "black hoodie"
+</template>
+</category>
+
+<category>
+<pattern>BLACK HOODIE AND RUNNING SHOES UNDER _</pattern>
+<template><srai>BLACK HOODIE AND RUNNING SHOES UNDER <star/></srai></template>
+</category>
+
+<category>
+<pattern>_ MIX OF CHEAP AND BEST SHOES</pattern>
+<template>
+👟  CHEAP + BEST SHOES  —  Mixed Picks
+     (5 items)
+  [best value]
+  • Superstar — $50
+
+  [best rated]
+  • Pureboost 21 — $91 | ★ 5.0
+  • EQT Golf Shoes — $110 | ★ 4.0
+  • Kestrel Shoes — $150 | ★ 5.0
+─────────────
+💬 Try: "best shoes"
+</template>
+</category>
+
+<category>
+<pattern>SHOW A MIX OF CHEAP AND BEST SHOES</pattern>
+<template><srai>SHOW MIX OF CHEAP AND BEST SHOES</srai></template>
+</category>
+
+<category>
+<pattern>SHOW MIX OF CHEAP AND BEST SHOES</pattern>
+<template>
+👟 CHEAP + BEST SHOES — Mixed Picks
+  (5 items)
+
+[best value]
+  • Superstar — $50
+  • Lite Racer 2.0 — $56
+
+[best rated]
+  • Pureboost 21 — $91 | ★ 5.0
+  • EQT Golf Shoes — $110 | ★ 4.0
+  • Kestrel Shoes — $150 | ★ 5.0
+─────────────
+💬 Try: "best shoes" | "cheap shoes"
+</template>
+</category>
+
+<!-- ============================================================ -->
+<!-- LEVEL 1+3 — COLOR + TYPE + PRICE COMBOS                     -->
+<!-- ============================================================ -->
+
+<category>
+<pattern>BLACK SHOES UNDER _</pattern>
+<template>
+👟  BLACK SHOES UNDER $<star/>  (2 items)
+  • Lite Racer 2.0 — $56 | casual, black
+  • Pureboost 21 — $91 | running, black
+─────────────
+💬 Try: "black shoes"
+</template>
+</category>
+
+<category>
+<pattern>_ BLACK SHOES UNDER _</pattern>
+<template>
+👟  BLACK SHOES UNDER $<star index="2"/>  (2 items)
+  • Lite Racer 2.0 — $56 | casual, black
+  • Pureboost 21 — $91 | running, black
+─────────────
+💬 Try: "black shoes"
+</template>
+</category>
+
+<category>
+<pattern>BLACK SHOES ABOVE _</pattern>
+<template>
+👟  BLACK SHOES ABOVE $<star/>  (1 item)
+  • Kestrel Shoes — $150 | cycling, black
+─────────────
+💬 Try: "black shoes"
+</template>
+</category>
+
+<category>
+<pattern>_ BLACK SHOES ABOVE _</pattern>
+<template><srai>BLACK SHOES ABOVE <star index="2"/></srai></template>
+</category>
+
+<category>
+<pattern>WHITE SHOES UNDER _</pattern>
+<template>
+👟  WHITE SHOES UNDER $<star/>  (2 items)
+  • Superstar — $50 | casual, white
+  • Runfalcon — $70 | running, white
+─────────────
+💬 Try: "white shoes"
+</template>
+</category>
+
+<category>
+<pattern>_ WHITE SHOES UNDER _</pattern>
+<template><srai>WHITE SHOES UNDER <star index="2"/></srai></template>
+</category>
+
+<category>
+<pattern>WHITE SHOES ABOVE _</pattern>
+<template>
+👟  WHITE SHOES ABOVE $<star/>
+  • Runfalcon — $70 | running, white
+  ❌  No white shoes above $100 in catalog.
+─────────────
+💬 Try: "white shoes"
+</template>
+</category>
+
+<category>
+<pattern>_ WHITE SHOES ABOVE _</pattern>
+<template><srai>WHITE SHOES ABOVE <star index="2"/></srai></template>
+</category>
+
+<category>
+<pattern>BLACK RUNNING SHOES</pattern>
+<template>
+👟  BLACK RUNNING SHOES  (2 items)
+  • Pureboost 21 — $91 | ★ 5.0 | running, black
+  • Kestrel Shoes — $150 | ★ 4.0 | cycling, black
+─────────────
+💬 Try: "black running shoes under 100"
+</template>
+</category>
+
+<category>
+<pattern>BLACK RUNNING SHOES UNDER _</pattern>
+<template>
+👟  BLACK RUNNING SHOES UNDER $<star/>  (1 item)
+  • Pureboost 21 — $91 | running, black | ✅
+─────────────
+💬 Try: "black running shoes"
+</template>
+</category>
+
+<category>
+<pattern>_ BLACK RUNNING SHOES UNDER _</pattern>
+<template><srai>BLACK RUNNING SHOES UNDER <star index="2"/></srai></template>
+</category>
+
+<category>
+<pattern>BEST BLACK SHOES UNDER _</pattern>
+<template>
+🔥  BEST BLACK SHOES UNDER $<star/>
+     Ranked by rating  (2 items)
+  1. Pureboost 21 — $91 | ★ 5.0 | running, black
+  2. Lite Racer 2.0 — $56 | ★ 4.0 | casual, black
+─────────────
+💬 Try: "black shoes"
+</template>
+</category>
+
+<category>
+<pattern>_ BEST BLACK SHOES UNDER _</pattern>
+<template><srai>BEST BLACK SHOES UNDER <star index="2"/></srai></template>
+</category>
+
+<category>
+<pattern>WHITE CASUAL SHOES</pattern>
+<template>
+👟  WHITE CASUAL SHOES  (2 items)
+  • Superstar — $50 | casual, white
+  • Runfalcon — $70 | running, white
+─────────────
+💬 Try: "white shoes under 60"
+</template>
+</category>
+
+<category>
+<pattern>WHITE CASUAL SHOES UNDER _</pattern>
+<template>
+👟  WHITE CASUAL SHOES UNDER $<star/>  (2 items)
+  • Superstar — $50 | casual, white
+  • Runfalcon — $70 | running, white
+─────────────
+💬 Try: "white shoes"
+</template>
+</category>
+
+<category>
+<pattern>CASUAL SHOES UNDER _ IN WHITE</pattern>
+<template><srai>WHITE CASUAL SHOES UNDER <star/></srai></template>
+</category>
+
+<category>
+<pattern>_ CASUAL SHOES UNDER _ IN WHITE</pattern>
+<template><srai>WHITE CASUAL SHOES UNDER <star index="2"/></srai></template>
+</category>
+
+<category>
+<pattern>BLUE CLOTHING</pattern>
+<template>
+👕  BLUE CLOTHING  (2 items)
+  • Stripe Polo — $65 | polo, blue
+  • Mexico Jersey — $70 | jersey, blue
+─────────────
+💬 Try: "blue clothing under 70"
+</template>
+</category>
+
+<category>
+<pattern>BLUE CLOTHING BETWEEN _ AND _</pattern>
+<template>
+👕  BLUE CLOTHING  [ $<star index="1"/> – $<star index="2"/> ]  (2 items)
+  • Stripe Polo — $65 | polo, blue
+  • Mexico Jersey — $70 | jersey, blue
+─────────────
+💬 Try: "blue clothing"
+</template>
+</category>
+
+<category>
+<pattern>_ BLUE CLOTHING BETWEEN _ AND _</pattern>
+<template><srai>BLUE CLOTHING BETWEEN <star index="2"/> AND <star index="3"/></srai></template>
+</category>
+
+<category>
+<pattern>BLUE CLOTHING UNDER _</pattern>
+<template>
+👕  BLUE CLOTHING UNDER $<star/>  (2 items)
+  • Stripe Polo — $65 | polo, blue
+  • Mexico Jersey — $70 | jersey, blue
+─────────────
+💬 Try: "blue clothing"
+</template>
+</category>
+
+<category>
+<pattern>_ BLUE CLOTHING UNDER _</pattern>
+<template><srai>BLUE CLOTHING UNDER <star index="2"/></srai></template>
+</category>
+
+<category>
+<pattern>_ CHEAP BLUE CLOTHING</pattern>
+<template>
+👕  CHEAP BLUE CLOTHING  (1 item)
+  • Stripe Polo — $65 | polo, blue | — best value
+─────────────
+💬 Try: "blue clothing"
+</template>
+</category>
+
+<category>
+<pattern>CHEAP BLUE CLOTHING</pattern>
+<template><srai>I WANT CHEAP BLUE CLOTHING</srai></template>
+</category>
+
+<category>
+<pattern>RED CLOTHING</pattern>
+<template>
+❌  No red clothing in our catalog.
+    Nearest: "blue clothing" [$65–$70]
+─────────────
+💬 Try: "show all clothing" to see available colors.</template>
+</category>
+
+<category>
+<pattern>_ CHEAP RED CLOTHING</pattern>
+<template>
+❌  No red clothing in our catalog.
+    Nearest: "blue clothing" [$65–$70]
+─────────────
+💬 Try: "blue clothing"</template>
+</category>
+
+<category>
+<pattern>CHEAP RED CLOTHING</pattern>
+<template>
+❌  No red clothing in our catalog.
+    Nearest: "blue clothing" [$65–$70]
+─────────────
+💬 Try: "blue clothing"</template>
+</category>
+
+<category>
+<pattern>RED SHOES</pattern>
+<template>
+❌  No red shoes in our catalog.
+    Nearest: "black shoes" [$56–$150]
+─────────────
+💬 Try: "black shoes"</template>
+</category>
+
+<category>
+<pattern>_ RED SHOES</pattern>
+<template><srai>RED SHOES</srai></template>
+</category>
+
+<category>
+<pattern>TOP RATED RED SHOES</pattern>
+<template>
+❌  No red shoes in our catalog.
+    Nearest: "best shoes" [$91–$160]
+─────────────
+💬 Try: "best shoes"</template>
+</category>
+
+<category>
+<pattern>SHOW TOP RATED RED SHOES</pattern>
+<template><srai>TOP RATED RED SHOES</srai></template>
+</category>
+
+<category>
+<pattern>BLACK HOODIE</pattern>
+<template>
+👕  BLACK HOODIE  (1 item)
+  • Tiro Windbreaker — $60 | jacket, black | ✅
+─────────────
+💬 Try: "black hoodie under 80"
+</template>
+</category>
+
+<category>
+<pattern>BLACK HOODIE UNDER _</pattern>
+<template>
+👕  BLACK HOODIE UNDER $<star/>  (1 item)
+  • Tiro Windbreaker — $60 | jacket, black | ✅
+─────────────
+💬 Try: "hoodie"
+</template>
+</category>
+
+<category>
+<pattern>_ HOODIE UNDER _ IN BLACK</pattern>
+<template><srai>BLACK HOODIE UNDER <star index="2"/></srai></template>
+</category>
+
+<category>
+<pattern>HOODIE UNDER _ IN BLACK</pattern>
+<template><srai>BLACK HOODIE UNDER <star/></srai></template>
+</category>
+
+<!-- ============================================================ -->
+<!-- LEVEL 3 — SUBCATEGORY + PRICE COMBOS                        -->
+<!-- ============================================================ -->
+
+<category>
+<pattern>RUNNING SHOES BETWEEN 50 AND _</pattern>
+<template>
+👟 RUNNING SHOES [$50 – $<star/>]  (2 items)
+  • Runfalcon — $70 | running, white
+  • Pureboost 21 — $91 | running, black
+─────────────
+💬 Try: "running shoes under 100"
+</template>
+</category>
+
+<category>
+<pattern>RUNNING SHOES BETWEEN 80 AND _</pattern>
+<template>
+👟 RUNNING SHOES [$80 – $<star/>]  (1 item)
+  • Pureboost 21 — $91 | running, black
+─────────────
+💬 Try: "running shoes under 100"
+</template>
+</category>
+
+<category>
+<pattern>RUNNING SHOES BETWEEN 100 AND _</pattern>
+<template>
+👟 RUNNING SHOES [$100 – $<star/>]  (1 item)
+  • Kestrel Shoes — $150 | cycling, black
+─────────────
+💬 Try: "running shoes" | "show all shoes"
+</template>
+</category>
+
+<category>
+<pattern>RUNNING SHOES BETWEEN _ AND _</pattern>
+<template>
+👟 RUNNING SHOES [$<star index="1"/> – $<star index="2"/>]  (varies)
+  • Pureboost 21 — $91 | running, black
+─────────────
+💬 Try: "running shoes between 50 and 200"
+</template>
+</category>
+
+<category>
+<pattern>_ RUNNING SHOES BETWEEN _ AND _</pattern>
+<template><srai>RUNNING SHOES BETWEEN <star index="2"/> AND <star index="3"/></srai></template>
+</category>
+
+<category>
+<pattern>RUNNING SHOES UNDER _</pattern>
+<template>
+👟  RUNNING SHOES UNDER $<star/>  (2 items)
+  • Runfalcon — $70 | running, white
+  • Pureboost 21 — $91 | running, black
+─────────────
+💬 Try: "running shoes"
+</template>
+</category>
+
+<category>
+<pattern>_ RUNNING SHOES UNDER _</pattern>
+<template><srai>RUNNING SHOES UNDER <star index="2"/></srai></template>
+</category>
+
+<category>
+<pattern>RUNNING SHOES ABOVE _</pattern>
+<template>
+👟  RUNNING SHOES ABOVE $<star/>  (2 items)
+  • Pureboost 21 — $91 | running, black
+  • Kestrel Shoes — $150 | cycling, black
+─────────────
+💬 Try: "running shoes"
+</template>
+</category>
+
+<category>
+<pattern>CASUAL SHOES UNDER _</pattern>
+<template>
+👟  CASUAL SHOES UNDER $<star/>  (2 items)
+  • Superstar — $50 | casual, white
+  • Lite Racer 2.0 — $56 | casual, black
+─────────────
+💬 Try: "casual shoes"
+</template>
+</category>
+
+<category>
+<pattern>_ CASUAL SHOES UNDER _</pattern>
+<template><srai>CASUAL SHOES UNDER <star index="2"/></srai></template>
+</category>
+
+<category>
+<pattern>GYM TRAINING SHOES UNDER _</pattern>
+<template>
+👟  GYM / TRAINING SHOES UNDER $<star/>  (2 items)
+  • Runfalcon — $70 | running, white
+  • Pureboost 21 — $91 | running, black
+─────────────
+💬 Try: "gym shoes"
+</template>
+</category>
+
+<category>
+<pattern>_ GYM TRAINING SHOES UNDER _</pattern>
+<template><srai>GYM TRAINING SHOES UNDER <star index="2"/></srai></template>
+</category>
+
+<category>
+<pattern>GYM SHOES UNDER _</pattern>
+<template><srai>GYM TRAINING SHOES UNDER <star/></srai></template>
+</category>
+
+<category>
+<pattern>TRAINING SHOES UNDER _</pattern>
+<template><srai>GYM TRAINING SHOES UNDER <star/></srai></template>
+</category>
+
+<category>
+<pattern>SOCCER SHOES ABOVE _</pattern>
+<template>
+👟  SOCCER SHOES ABOVE $<star/>
+  ❌  Our only soccer shoe is the Ghosted.3 Cleats ($64)
+     which is below that price.
+  Nearest: "soccer shoes" [ $64 ]
+─────────────
+💬 Try: "soccer shoes"</template>
+</category>
+
+<category>
+<pattern>_ SOCCER SHOES ABOVE _</pattern>
+<template><srai>SOCCER SHOES ABOVE <star index="2"/></srai></template>
+</category>
+
+<category>
+<pattern>HOODIE UNDER _</pattern>
+<template>
+👕  HOODIE UNDER $<star/>  (1 item)
+  • Tiro Windbreaker — $60 | jacket, black
+─────────────
+💬 Try: "black hoodie"
+</template>
+</category>
+
+<category>
+<pattern>_ HOODIE UNDER _</pattern>
+<template><srai>HOODIE UNDER <star index="2"/></srai></template>
+</category>
+
+<!-- ============================================================ -->
+<!-- LEVEL 4 — MULTI-INTENT / TRICKY WORDING                     -->
+<!-- ============================================================ -->
+
+<category>
+<pattern>CHEAP BUT GOOD RUNNING SHOES</pattern>
+<template>
+👟  CHEAP BUT GOOD RUNNING SHOES
+     Best value picks  (2 items)
+  • Runfalcon — $70 | ★ 4.0 | running | — solid performance
+  • Pureboost 21 — $91 | ★ 5.0 | running | — premium value
+─────────────
+💬 Try: "running shoes under 100"
+</template>
+</category>
+
+<category>
+<pattern>_ CHEAP BUT GOOD RUNNING SHOES</pattern>
+<template><srai>CHEAP BUT GOOD RUNNING SHOES</srai></template>
+</category>
+
+<category>
+<pattern>NOT TOO EXPENSIVE BLACK SHOES</pattern>
+<template>
+👟  AFFORDABLE BLACK SHOES  (2 items)
+  • Lite Racer 2.0 — $56 | casual, black | — great everyday value
+  • Pureboost 21 — $91 | running, black | — top performance
+─────────────
+💬 Try: "black shoes under 100"
+</template>
+</category>
+
+<category>
+<pattern>_ NOT TOO EXPENSIVE BLACK SHOES</pattern>
+<template><srai>NOT TOO EXPENSIVE BLACK SHOES</srai></template>
+</category>
+
+<category>
+<pattern>NOT TOO EXPENSIVE SHOES</pattern>
+<template>
+👟  AFFORDABLE SHOES  (4 items)
+  • Superstar — $50 | casual, white
+  • Lite Racer 2.0 — $56 | casual, black
+  • Ghosted.3 Cleats — $64 | soccer
+  • Runfalcon — $70 | running, white
+─────────────
+💬 Try: "cheap shoes"
+</template>
+</category>
+
+
+
+<category>
+<pattern>BEST CHEAP SHOES</pattern>
+<template>
+👟  BEST CHEAP SHOES  —  Top value picks
+     (3 items)
+  • Superstar — $50 | ★ 4.0 | casual | — iconic style
+  • Lite Racer 2.0 — $56 | ★ 4.0 | casual | — lightweight everyday
+  • Runfalcon — $70 | ★ 4.0 | running | — best budget runner
+─────────────
+💬 Try: "cheap shoes"
+</template>
+</category>
+
+<category>
+<pattern>_ BEST CHEAP SHOES</pattern>
+<template><srai>BEST CHEAP SHOES</srai></template>
+</category>
+
+<category>
+<pattern>EXPENSIVE BUT HIGHLY RATED SHOES</pattern>
+<template>
+🔥  PREMIUM + HIGHLY RATED SHOES
+     (3 items)
+  • EQT Golf Shoes — $110 | ★ 5.0 | golf
+  • Kestrel Shoes — $150 | ★ 5.0 | cycling, black
+  • Hiangle Climbing — $160 | ★ 5.0 | climbing
+─────────────
+💬 Try: "best shoes"
+</template>
+</category>
+
+<category>
+<pattern>_ EXPENSIVE BUT HIGHLY RATED SHOES</pattern>
+<template><srai>EXPENSIVE BUT HIGHLY RATED SHOES</srai></template>
+</category>
+
+<category>
+<pattern>_ GOOD WHITE HOODIE AROUND _</pattern>
+<template>
+👕  WHITE HOODIE AROUND $<star index="2"/>
+  ❌ No white hoodie. Nearest:
+  • Tiro Windbreaker — $60 | jacket, black
+─────────────
+💬 Try: "black hoodie"
+</template>
+</category>
+
+<category>
+<pattern>ANY GOOD WHITE HOODIE AROUND _</pattern>
+<template>
+👕 WHITE HOODIE AROUND $<star/>
+❌ No white hoodie in stock.
+Nearest match:
+  • Tiro Windbreaker — $60 | jacket, black
+─────────────
+💬 Try: "black hoodie"
+</template>
+</category>
+
+<!-- ============================================================ -->
+<!-- LEVEL 2 — NATURAL LANGUAGE VARIATIONS                       -->
+<!-- ============================================================ -->
+
+<category>
+<pattern>CAN YOU SHOW ME _ BLACK SHOES UNDER _</pattern>
+<template><srai>BLACK SHOES UNDER <star index="2"/></srai></template>
+</category>
+
+<category>
+<pattern>CAN YOU SHOW ME BLACK SHOES UNDER _</pattern>
+<template><srai>BLACK SHOES UNDER <star/></srai></template>
+</category>
+
+<category>
+<pattern>I WANT CHEAP BLUE CLOTHING</pattern>
+<template><srai>CHEAP BLUE CLOTHING</srai></template>
+</category>
+
+<category>
+<pattern>_ RUNNING SHOES BELOW _</pattern>
+<template><srai>RUNNING SHOES UNDER <star index="2"/></srai></template>
+</category>
+
+<category>
+<pattern>GIVE ME RUNNING SHOES BELOW _</pattern>
+<template><srai>RUNNING SHOES UNDER <star/></srai></template>
+</category>
+
+<category>
+<pattern>SHOW TOP RATED _ SHOES</pattern>
+<template><srai>TOP RATED <star/> SHOES</srai></template>
+</category>
+
+<category>
+<pattern>TOP RATED _ SHOES</pattern>
+<template>
+🔥 Top rated <star/> shoes:
+  <srai><star/> SHOES</srai>
+</template>
+</category>
+
+<category><pattern>_ BELOW _</pattern><template><srai><star index="1"/> UNDER <star index="2"/></srai></template></category>
+<category><pattern>_ LESS THAN _</pattern><template><srai><star index="1"/> UNDER <star index="2"/></srai></template></category>
+<category><pattern>_ NO MORE THAN _</pattern><template><srai><star index="1"/> UNDER <star index="2"/></srai></template></category>
+<category><pattern>_ AT MOST _</pattern><template><srai><star index="1"/> UNDER <star index="2"/></srai></template></category>
+<category><pattern>_ AROUND _</pattern><template><srai><star index="1"/> UNDER <star index="2"/></srai></template></category>
+<category><pattern>_ ROUGHLY _</pattern><template><srai><star index="1"/> UNDER <star index="2"/></srai></template></category>
+<category><pattern>_ MORE THAN _</pattern><template><srai><star index="1"/> ABOVE <star index="2"/></srai></template></category>
+<category><pattern>_ OVER _</pattern><template><srai><star index="1"/> ABOVE <star index="2"/></srai></template></category>
+
+<!-- ============================================================ -->
+<!-- INTENT ENGINE — verb normalizers                             -->
+<!-- ============================================================ -->
+
+<category><pattern>I WANT SHOES</pattern><template><srai>SHOW ALL SHOES</srai></template></category>
+<category><pattern>I WANT CLOTHING</pattern><template><srai>SHOW ALL CLOTHING</srai></template></category>
+<category><pattern>I WANT ACCESSORIES</pattern><template><srai>SHOW ALL ACCESSORIES</srai></template></category>
+
+<category><pattern>I WANT _ UNDER _</pattern><template><srai><star index="1"/> UNDER <star index="2"/></srai></template></category>
+<category><pattern>I WANT _ ABOVE _</pattern><template><srai><star index="1"/> ABOVE <star index="2"/></srai></template></category>
+<category><pattern>I WANT _ BETWEEN _ AND _</pattern><template><srai><star index="1"/> BETWEEN <star index="2"/> AND <star index="3"/></srai></template></category>
+<category><pattern>I WANT _</pattern><template><srai><star/></srai></template></category>
+
+<category><pattern>FIND ME _</pattern><template><srai>I WANT <star/></srai></template></category>
+<category><pattern>SHOW ME _</pattern><template><srai>I WANT <star/></srai></template></category>
+<category><pattern>I NEED _</pattern><template><srai>I WANT <star/></srai></template></category>
+<category><pattern>GIVE ME _</pattern><template><srai>I WANT <star/></srai></template></category>
+<category><pattern>CAN YOU SHOW ME _</pattern><template><srai>I WANT <star/></srai></template></category>
+<category><pattern>GET ME _</pattern><template><srai>I WANT <star/></srai></template></category>
+<category><pattern>DO YOU HAVE _</pattern><template><srai>I WANT <star/></srai></template></category>
+<category><pattern>ANY _</pattern><template><srai>I WANT <star/></srai></template></category>
+
+<!-- ============================================================ -->
+<!-- SHOES — BASE & TYPE                                          -->
+<!-- ============================================================ -->
+
+<category><pattern>SHOES</pattern><template><srai>SHOW ALL SHOES</srai></template></category>
+<category><pattern>SNEAKERS</pattern><template><srai>SHOW ALL SHOES</srai></template></category>
+<category><pattern>FOOTWEAR</pattern><template><srai>SHOW ALL SHOES</srai></template></category>
+<category><pattern>CHEAP SHOES</pattern><template><srai>SHOES UNDER 60</srai></template></category>
+<category><pattern>AFFORDABLE SHOES</pattern><template><srai>SHOES UNDER 80</srai></template></category>
+<category><pattern>EXPENSIVE SHOES</pattern><template><srai>SHOES ABOVE 100</srai></template></category>
+
+<category>
+<pattern>RUNNING SHOES</pattern>
+<template>
+👟  RUNNING SHOES  (3 items)
+  • Runfalcon — $70 | running, white
+  • Pureboost 21 — $91 | running, black
+  • Kestrel Shoes — $150 | cycling, black
+─────────────
+💬 Try: "running shoes under 100"
+</template>
+</category>
+
+<category>
+<pattern>CASUAL SHOES</pattern>
+<template>
+👟  CASUAL SHOES  (2 items)
+  • Superstar — $50 | casual, white
+  • Lite Racer 2.0 — $56 | casual, black
+─────────────
+💬 Try: "white casual shoes"
+</template>
+</category>
+
+<category>
+<pattern>GYM SHOES</pattern>
+<template>
+👟  GYM / TRAINING SHOES  (2 items)
+  • Runfalcon — $70 | running, white
+  • Pureboost 21 — $91 | running, black
+─────────────
+💬 Try: "gym shoes under 80"
+</template>
+</category>
+<category><pattern>TRAINING SHOES</pattern><template><srai>GYM SHOES</srai></template></category>
+<category><pattern>GYM TRAINING SHOES</pattern><template><srai>GYM SHOES</srai></template></category>
+
+<category>
+<pattern>SOCCER SHOES</pattern>
+<template>
+👟  SOCCER SHOES  (1 item)
+  • Ghosted.3 Cleats — $64 | soccer
+─────────────
+💬 Try: "show all shoes"
+</template>
+</category>
+<category><pattern>FOOTBALL SHOES</pattern><template><srai>SOCCER SHOES</srai></template></category>
+<category><pattern>CLEATS</pattern><template><srai>SOCCER SHOES</srai></template></category>
+
+<category>
+<pattern>GOLF SHOES</pattern>
+<template>
+👟  GOLF SHOES  (1 item)
+  • EQT Golf Shoes — $110 | golf
+─────────────
+💬 Try: "shoes above 100"
+</template>
+</category>
+
+<category>
+<pattern>CLIMBING SHOES</pattern>
+<template>
+👟  CLIMBING SHOES  (1 item)
+  • Hiangle Climbing — $160 | climbing
+─────────────
+💬 Try: "expensive shoes"
+</template>
+</category>
+
+<category>
+<pattern>CYCLING SHOES</pattern>
+<template>
+👟  CYCLING / MTB SHOES  (1 item)
+  • Kestrel MTB Shoes — $150 | cycling, black
+─────────────
+💬 Try: "shoes above 100"
+</template>
+</category>
+<category><pattern>BIKE SHOES</pattern><template><srai>CYCLING SHOES</srai></template></category>
+<category><pattern>MOUNTAIN BIKE SHOES</pattern><template><srai>CYCLING SHOES</srai></template></category>
+
+<category>
+<pattern>BLACK SHOES</pattern>
+<template>
+👟  BLACK SHOES  (3 items)
+  • Lite Racer 2.0 — $56 | casual, black
+  • Pureboost 21 — $91 | running, black
+  • Kestrel Shoes — $150 | cycling, black
+─────────────
+💬 Try: "black shoes under 100"
+</template>
+</category>
+
+<category>
+<pattern>WHITE SHOES</pattern>
+<template>
+👟  WHITE SHOES  (2 items)
+  • Superstar — $50 | casual, white
+  • Runfalcon — $70 | running, white
+─────────────
+💬 Try: "white casual shoes"
+</template>
+</category>
+
+<category>
+<pattern>BEST SHOES</pattern>
+<template>
+🔥  BEST / TOP-RATED SHOES
+     Ranked by rating  (4 items)
+  1. Hiangle Climbing — $160 | ★ 5.0 | climbing
+  2. Kestrel Shoes — $150 | ★ 5.0 | cycling, black
+  3. Pureboost 21 — $91 | ★ 5.0 | running, black
+  4. EQT Golf Shoes — $110 | ★ 4.0 | golf
+─────────────
+💬 Try: "best cheap shoes"
+</template>
+</category>
+<category><pattern>TOP SHOES</pattern><template><srai>BEST SHOES</srai></template></category>
+<category><pattern>TOP RATED SHOES</pattern><template><srai>BEST SHOES</srai></template></category>
+<category><pattern>POPULAR SHOES</pattern><template><srai>BEST SHOES</srai></template></category>
+<category><pattern>HIGHEST RATED SHOES</pattern><template><srai>BEST SHOES</srai></template></category>
+
+<!-- ============================================================ -->
+<!-- SHOES — PRICE FILTERS                                        -->
+<!-- ============================================================ -->
+
+<category>
+<pattern>SHOES UNDER 60</pattern>
+<template>
+👟  SHOES UNDER $60  (2 items)
+  • Superstar — $50 | casual, white
+  • Lite Racer 2.0 — $56 | casual, black
+─────────────
+💬 Try: "casual shoes"
+</template>
+</category>
+
+<category>
+<pattern>SHOES UNDER 65</pattern>
+<template>
+👟  SHOES UNDER $65  (2 items)
+  • Superstar — $50 | casual, white
+  • Lite Racer 2.0 — $56 | casual, black
+─────────────
+💬 Try: "shoes under 70"
+</template>
+</category>
+
+<category>
+<pattern>SHOES UNDER 70</pattern>
+<template>
+👟  SHOES UNDER $70  (3 items)
+  • Superstar — $50 | casual, white
+  • Lite Racer 2.0 — $56 | casual, black
+  • Ghosted.3 Cleats — $64 | soccer
+─────────────
+💬 Try: "shoes under 80"
+</template>
+</category>
+
+<category>
+<pattern>SHOES UNDER 80</pattern>
+<template>
+👟  SHOES UNDER $80  (4 items)
+  • Superstar — $50 | casual, white
+  • Lite Racer 2.0 — $56 | casual, black
+  • Ghosted.3 Cleats — $64 | soccer
+  • Runfalcon — $70 | running, white
+─────────────
+💬 Try: "shoes under 100"
+</template>
+</category>
+
+<category>
+<pattern>SHOES UNDER 100</pattern>
+<template>
+👟  SHOES UNDER $100  (5 items)
+  • Superstar — $50 | casual, white
+  • Lite Racer 2.0 — $56 | casual, black
+  • Ghosted.3 Cleats — $64 | soccer
+  • Runfalcon — $70 | running, white
+  • Pureboost 21 — $91 | running, black
+─────────────
+💬 Try: "shoes under 120"
+</template>
+</category>
+
+<category>
+<pattern>SHOES UNDER 120</pattern>
+<template>
+👟  SHOES UNDER $120  (6 items)
+  • Superstar — $50 | casual, white
+  • Lite Racer 2.0 — $56 | casual, black
+  • Ghosted.3 Cleats — $64 | soccer
+  • Runfalcon — $70 | running, white
+  • Pureboost 21 — $91 | running, black
+  • EQT Golf Shoes — $110 | golf
+─────────────
+💬 Try: "shoes under 150"
+</template>
+</category>
+
+<category>
+<pattern>SHOES UNDER _</pattern>
+<template>
+👟  SHOES UNDER $<star/>
+  • Superstar — $50 | casual, white
+  • Lite Racer 2.0 — $56 | casual, black
+  • Ghosted.3 Cleats — $64 | soccer
+  • Runfalcon — $70 | running, white
+  • Pureboost 21 — $91 | running, black
+  • EQT Golf Shoes — $110 | golf
+─────────────
+💡 For precise results try: "shoes under 60" | "shoes under 100"
+</template>
+</category>
+
+<category>
+<pattern>SHOES ABOVE 100</pattern>
+<template>
+👟  SHOES ABOVE $100  (3 items)
+  • EQT Golf Shoes — $110 | golf
+  • Kestrel Shoes — $150 | cycling, black
+  • Hiangle Climbing — $160 | climbing
+─────────────
+💬 Try: "best shoes"
+</template>
+</category>
+
+<category>
+<pattern>SHOES ABOVE 80</pattern>
+<template>
+👟  SHOES ABOVE $80  (4 items)
+  • Pureboost 21 — $91 | running, black
+  • EQT Golf Shoes — $110 | golf
+  • Kestrel Shoes — $150 | cycling, black
+  • Hiangle Climbing — $160 | climbing
+─────────────
+💬 Try: "shoes above 100"
+</template>
+</category>
+
+<category>
+<pattern>SHOES ABOVE 90</pattern>
+<template>
+👟  SHOES ABOVE $90  (3 items)
+  • EQT Golf Shoes — $110 | golf
+  • Kestrel Shoes — $150 | cycling, black
+  • Hiangle Climbing — $160 | climbing
+─────────────
+💬 Try: "best shoes"
+</template>
+</category>
+
+<category>
+<pattern>SHOES ABOVE 91</pattern>
+<template>
+👟  SHOES ABOVE $91  (3 items)
+  • EQT Golf Shoes — $110 | golf
+  • Kestrel Shoes — $150 | cycling, black
+  • Hiangle Climbing — $160 | climbing
+─────────────
+💬 Try: "best shoes"
+</template>
+</category>
+
+<category>
+<pattern>SHOES ABOVE 110</pattern>
+<template>
+👟  SHOES ABOVE $110  (2 items)
+  • Kestrel Shoes — $150 | cycling, black
+  • Hiangle Climbing — $160 | climbing
+─────────────
+💬 Try: "cycling shoes"
+</template>
+</category>
+
+<category>
+<pattern>SHOES ABOVE 150</pattern>
+<template>
+👟  SHOES ABOVE $150  (1 item)
+  • Hiangle Climbing — $160 | climbing
+─────────────
+💬 Try: "climbing shoes"
+</template>
+</category>
+
+<category>
+<pattern>SHOES ABOVE _</pattern>
+<template>
+👟  SHOES ABOVE $<star/>
+  • EQT Golf Shoes — $110 | golf
+  • Kestrel Shoes — $150 | cycling, black
+  • Hiangle Climbing — $160 | climbing
+─────────────
+💡 For precise results try: "shoes above 80" | "shoes above 100"
+</template>
+</category>
+
+<category>
+<pattern>SHOES BETWEEN 50 AND 100</pattern>
+<template>
+👟  SHOES  (5 items)
+  • Superstar — $50 | casual, white
+  • Lite Racer 2.0 — $56 | casual, black
+  • Ghosted.3 Cleats — $64 | soccer
+  • Runfalcon — $70 | running, white
+  • Pureboost 21 — $91 | running, black
+─────────────
+💬 Try: "shoes under 80"
+</template>
+</category>
+
+<category>
+<pattern>SHOES BETWEEN 100 AND 200</pattern>
+<template>
+👟  SHOES  (3 items)
+  • EQT Golf Shoes — $110 | golf
+  • Kestrel Shoes — $150 | cycling, black
+  • Hiangle Climbing — $160 | climbing
+─────────────
+💬 Try: "best shoes"
+</template>
+</category>
+
+<category>
+<pattern>SHOES BETWEEN _ AND _</pattern>
+<template>
+👟  SHOES  [ $<star index="1"/> – $<star index="2"/> ]
+  • Lite Racer 2.0 — $56 | casual, black
+  • Ghosted.3 Cleats — $64 | soccer
+  • Runfalcon — $70 | running, white
+  • Pureboost 21 — $91 | running, black
+─────────────
+💡 For precise results try: "shoes between 50 and 100" | "shoes between 100 and 200"
+</template>
+</category>
+
+<!-- ============================================================ -->
+<!-- CLOTHING — BASE & TYPE                                       -->
+<!-- ============================================================ -->
+
+<category><pattern>CLOTHING</pattern><template><srai>SHOW ALL CLOTHING</srai></template></category>
+<category><pattern>CLOTHES</pattern><template><srai>SHOW ALL CLOTHING</srai></template></category>
+<category><pattern>APPAREL</pattern><template><srai>SHOW ALL CLOTHING</srai></template></category>
+
+<category>
+<pattern>HOODIE</pattern>
+<template>
+👕  HOODIES / JACKETS  (1 item)
+  • Tiro Windbreaker — $60 | jacket, black
+─────────────
+💬 Try: "black hoodie"
+</template>
+</category>
+<category><pattern>HOODIES</pattern><template><srai>HOODIE</srai></template></category>
+<category><pattern>JACKET</pattern><template><srai>HOODIE</srai></template></category>
+<category><pattern>WINDBREAKER</pattern><template><srai>HOODIE</srai></template></category>
+
+<category>
+<pattern>SHORTS</pattern>
+<template>
+👕  SHORTS  (3 items)
+  • Beach Shorts — $40 | shorts
+  • Biker Short Tights — $60 | tights
+  • Adicross Shorts — $80 | shorts
+─────────────
+💬 Try: "shorts under 50"
+</template>
+</category>
+
+<category>
+<pattern>T SHIRT</pattern>
+<template>
+👕  T-SHIRTS / TOPS  (2 items)
+  • Essentials Tank Top — $20 | top
+  • Stripe Polo — $65 | polo, blue
+─────────────
+💬 Try: "polo"
+</template>
+</category>
+<category><pattern>T-SHIRT</pattern><template><srai>T SHIRT</srai></template></category>
+<category><pattern>TSHIRT</pattern><template><srai>T SHIRT</srai></template></category>
+<category><pattern>TOPS</pattern><template><srai>T SHIRT</srai></template></category>
+
+<category>
+<pattern>TANK TOP</pattern>
+<template>
+👕  TANK TOPS  (1 item)
+  • Essentials Tank Top — $20 | top
+─────────────
+💬 Try: "show all clothing"
+</template>
+</category>
+
+<category>
+<pattern>TIGHTS</pattern>
+<template>
+👕  TIGHTS / LEGGINGS  (2 items)
+  • Sculpt Tights — $48 | tights
+  • Biker Short Tights — $60 | tights
+─────────────
+💬 Try: "clothing under 70"
+</template>
+</category>
+<category><pattern>LEGGINGS</pattern><template><srai>TIGHTS</srai></template></category>
+
+<category>
+<pattern>JERSEY</pattern>
+<template>
+👕  JERSEYS  (2 items)  [ $70 ]
+  • Mexico Jersey — $70 | jersey, blue
+  • Inter Miami Jersey — $70 | jersey
+─────────────
+💬 Try: "blue clothing"
+</template>
+</category>
+<category><pattern>JERSEYS</pattern><template><srai>JERSEY</srai></template></category>
+<category><pattern>SOCCER JERSEY</pattern><template><srai>JERSEY</srai></template></category>
+<category><pattern>FOOTBALL JERSEY</pattern><template><srai>JERSEY</srai></template></category>
+
+<category>
+<pattern>SWIMSUIT</pattern>
+<template>
+👕  SWIMWEAR  (1 item)
+  • 3-Stripes Swimsuit — $40 | swimwear
+─────────────
+💬 Try: "clothing under 50"
+</template>
+</category>
+<category><pattern>SWIMWEAR</pattern><template><srai>SWIMSUIT</srai></template></category>
+
+<category>
+<pattern>POLO</pattern>
+<template>
+👕  POLO SHIRTS  (1 item)
+  • Stripe Polo — $65 | polo, blue
+─────────────
+💬 Try: "blue clothing"
+</template>
+</category>
+<category><pattern>POLO SHIRT</pattern><template><srai>POLO</srai></template></category>
+
+<!-- ============================================================ -->
+<!-- CLOTHING — PRICE FILTERS                                     -->
+<!-- ============================================================ -->
+
+<category>
+<pattern>CLOTHING UNDER 30</pattern>
+<template>
+👕  CLOTHING UNDER $30  (1 item)
+  • Essentials Tank Top — $20 | top
+─────────────
+💬 Try: "clothing under 50"
+</template>
+</category>
+
+<category>
+<pattern>CLOTHING UNDER 50</pattern>
+<template>
+👕  CLOTHING UNDER $50  (4 items)
+  • Essentials Tank Top — $20 | top
+  • Beach Shorts — $40 | shorts
+  • 3-Stripes Swimsuit — $40 | swimwear
+  • Sculpt Tights — $48 | tights
+─────────────
+💬 Try: "shorts"
+</template>
+</category>
+
+<category>
+<pattern>CLOTHING UNDER 70</pattern>
+<template>
+👕  CLOTHING UNDER $70  (7 items)
+  • Essentials Tank Top — $20 | top
+  • Beach Shorts — $40 | shorts
+  • 3-Stripes Swimsuit — $40 | swimwear
+  • Sculpt Tights — $48 | tights
+  • Tiro Windbreaker — $60 | jacket, black
+  • Biker Short Tights — $60 | tights
+  • Stripe Polo — $65 | polo, blue
+─────────────
+💬 Try: "hoodie"
+</template>
+</category>
+
+<category>
+<pattern>CLOTHING UNDER _</pattern>
+<template>
+👕  CLOTHING UNDER $<star/>
+  • Essentials Tank Top — $20 | top
+  • Beach Shorts — $40 | shorts
+  • 3-Stripes Swimsuit — $40 | swimwear
+  • Sculpt Tights — $48 | tights
+  • Tiro Windbreaker — $60 | jacket, black
+─────────────
+💡 For precise results try: "clothing under 50" | "clothing under 70"
+</template>
+</category>
+
+<category>
+<pattern>CLOTHING ABOVE 70</pattern>
+<template>
+👕  CLOTHING ABOVE $70  (1 item)
+  • Adicross Shorts — $80 | shorts
+─────────────
+💬 Try: "shorts"
+</template>
+</category>
+
+<category>
+<pattern>CLOTHING ABOVE _</pattern>
+<template>
+👕  CLOTHING ABOVE $<star/>  (3 items)
+  • Mexico Jersey — $70 | jersey, blue
+  • Inter Miami Jersey — $70 | jersey
+  • Adicross Shorts — $80 | shorts
+─────────────
+💬 Try: "jersey"
+</template>
+</category>
+
+<category>
+<pattern>CLOTHING BETWEEN _ AND _</pattern>
+<template>
+👕  CLOTHING  [ $<star index="1"/> – $<star index="2"/> ]  (5 items)
+  • Beach Shorts — $40 | shorts
+  • Sculpt Tights — $48 | tights
+  • Tiro Windbreaker — $60 | jacket, black
+  • Stripe Polo — $65 | polo, blue
+  • Mexico Jersey — $70 | jersey, blue
+─────────────
+💬 Try: "show all clothing"
+</template>
+</category>
+
+<category>
+<pattern>HOODIE UNDER _</pattern>
+<template>
+👕  HOODIE UNDER $<star/>  (1 item)
+  • Tiro Windbreaker — $60 | jacket, black
+─────────────
+💬 Try: "black hoodie"
+</template>
+</category>
+
+<category>
+<pattern>SHORTS UNDER _</pattern>
+<template>
+👕  SHORTS UNDER $<star/>  (2 items)
+  • Beach Shorts — $40 | shorts
+  • Biker Short Tights — $60 | tights
+─────────────
+💬 Try: "shorts"
+</template>
+</category>
+
+<!-- ============================================================ -->
+<!-- ACCESSORIES                                                  -->
+<!-- ============================================================ -->
+
+<category><pattern>ACCESSORIES</pattern><template><srai>SHOW ALL ACCESSORIES</srai></template></category>
+<category><pattern>ACCESSORY</pattern><template><srai>SHOW ALL ACCESSORIES</srai></template></category>
+
+<category>
+<pattern>SOCKS</pattern>
+<template>
+🎒  SOCKS  (2 items)
+  • Mid-Crew Socks — $14
+  • Crew Socks — $20
+─────────────
+💬 Try: "accessories under 20"
+</template>
+</category>
+
+<category>
+<pattern>CAP</pattern>
+<template>
+🎒  CAPS / HATS  (1 item)
+  • Camo Hat — $30
+💬 Try: "accessories"
+</template>
+</category>
+<category><pattern>HAT</pattern><template><srai>CAP</srai></template></category>
+<category><pattern>CAPS</pattern><template><srai>CAP</srai></template></category>
+<category><pattern>HATS</pattern><template><srai>CAP</srai></template></category>
+
+<category>
+<pattern>ACCESSORIES UNDER 20</pattern>
+<template>
+🎒  ACCESSORIES UNDER $20  (1 item)
+  • Mid-Crew Socks — $14
+─────────────
+💬 Try: "socks"
+</template>
+</category>
+
+<category>
+<pattern>ACCESSORIES UNDER 25</pattern>
+<template>
+🎒  ACCESSORIES UNDER $25  (2 items)
+  • Mid-Crew Socks — $14
+  • Crew Socks — $20
+─────────────
+💬 Try: "socks"
+</template>
+</category>
+
+<category>
+<pattern>ACCESSORIES UNDER _</pattern>
+<template>
+🎒  ACCESSORIES UNDER $<star/>  (3 items)
+  • Mid-Crew Socks — $14
+  • Crew Socks — $20
+  • Camo Hat — $30
+💬 Try: "accessories under 20"
+</template>
+</category>
+
+<!-- ============================================================ -->
+<!-- Q1 — AFFORDABLE WHITE HOODIE UNDER 100                      -->
+<!-- ============================================================ -->
+
+<category>
+<pattern>AFFORDABLE WHITE HOODIE UNDER 100</pattern>
+<template>
+👕 WHITE HOODIE UNDER $100
+❌ No white hoodie in stock.
+Nearest match:
+  • Tiro Windbreaker — $60 | jacket, black
+─────────────
+💬 Try: "black hoodie under 100"
+</template>
+</category>
+
+<category>
+<pattern>_ AFFORDABLE WHITE HOODIE UNDER 100</pattern>
+<template>
+👕 WHITE HOODIE UNDER $100
+❌ No white hoodie in stock.
+Nearest match:
+  • Tiro Windbreaker — $60 | jacket, black
+─────────────
+💬 Try: "black hoodie under 100"
+</template>
+</category>
+
+<category>
+<pattern>AFFORDABLE WHITE HOODIE UNDER _</pattern>
+<template>
+👕 WHITE HOODIE UNDER $<star/>
+❌ No white hoodie in stock.
+Nearest match:
+  • Tiro Windbreaker — $60 | jacket, black
+─────────────
+💬 Try: "black hoodie"
+</template>
+</category>
+
+<category>
+<pattern>_ AFFORDABLE WHITE HOODIE UNDER _</pattern>
+<template>
+👕 WHITE HOODIE UNDER $<star index="2"/>
+❌ No white hoodie in stock.
+Nearest match:
+  • Tiro Windbreaker — $60 | jacket, black
+─────────────
+💬 Try: "black hoodie"
+</template>
+</category>
+
+<category>
+<pattern>WHITE HOODIE UNDER 100</pattern>
+<template>
+👕 WHITE HOODIE UNDER $100
+❌ No white hoodie in stock.
+Nearest match:
+  • Tiro Windbreaker — $60 | jacket, black
+─────────────
+💬 Try: "black hoodie under 100"
+</template>
+</category>
+
+<category>
+<pattern>_ WHITE HOODIE UNDER 100</pattern>
+<template>
+👕 WHITE HOODIE UNDER $100
+❌ No white hoodie in stock.
+Nearest match:
+  • Tiro Windbreaker — $60 | jacket, black
+─────────────
+💬 Try: "black hoodie under 100"
+</template>
+</category>
+
+<category>
+<pattern>WHITE HOODIE UNDER _</pattern>
+<template>
+👕 WHITE HOODIE UNDER $<star/>
+❌ No white hoodie in stock.
+Nearest match:
+  • Tiro Windbreaker — $60 | jacket, black
+─────────────
+💬 Try: "black hoodie"
+</template>
+</category>
+
+<!-- Q2 — handled by RUNNING SHOES BETWEEN 80 AND _ above -->
+
+<!-- ============================================================ -->
+<!-- Q3 — SHOES UNDER 150 WITH MORE (pagination)                 -->
+<!-- Already handled by existing SHOES UNDER 150 + MORE          -->
+<!-- Adding natural language triggers below                       -->
+<!-- ============================================================ -->
+
+<category>
+<pattern>SHOW MORE SHOES UNDER 150</pattern>
+<template><srai>SHOES UNDER 150</srai></template>
+</category>
+
+<category>
+<pattern>SHOES UNDER 150 WITH MORE</pattern>
+<template>
+👟 SHOES UNDER $150
+   Page [█░░] 1 of 3
+  • Superstar — $50 | casual, white
+  • Lite Racer 2.0 — $56 | casual, black
+  • Ghosted.3 Cleats — $64 | soccer
+─────────────
+💬 Type "more" for page 2.
+</template>
+</category>
+
+<category>
+<pattern>GIVE ME SHOES UNDER 150</pattern>
+<template><srai>SHOES UNDER 150</srai></template>
+</category>
+
+<category>
+<pattern>_ SHOES UNDER 150 WITH MORE</pattern>
+<template><srai>SHOES UNDER 150</srai></template>
+</category>
+
+<!-- ============================================================ -->
+<!-- Q4 — TYPO HANDLING (hiking/hikking/hiing etc.)              -->
+<!-- ============================================================ -->
+
+<category>
+<pattern>HIKING SHOES</pattern>
+<template>
+👟 HIKING / TRAIL SHOES
+❌ No hiking shoes in catalog.
+Closest options:
+  • Kestrel Shoes — $150 | cycling, black
+  • Hiangle Climbing — $160 | climbing
+─────────────
+💬 Try: "climbing shoes" | "show all shoes"
+</template>
+</category>
+
+<category>
+<pattern>HIKKING SHOES</pattern>
+<template><srai>HIKING SHOES</srai></template>
+</category>
+
+<category>
+<pattern>HIING SHOES</pattern>
+<template><srai>HIKING SHOES</srai></template>
+</category>
+
+<category>
+<pattern>HIKINH SHOES</pattern>
+<template><srai>HIKING SHOES</srai></template>
+</category>
+
+<category>
+<pattern>HIKNG SHOES</pattern>
+<template><srai>HIKING SHOES</srai></template>
+</category>
+
+<category>
+<pattern>HICKING SHOES</pattern>
+<template><srai>HIKING SHOES</srai></template>
+</category>
+
+<category>
+<pattern>HIKING SHOS</pattern>
+<template><srai>HIKING SHOES</srai></template>
+</category>
+
+<category>
+<pattern>HIKING SHEOS</pattern>
+<template><srai>HIKING SHOES</srai></template>
+</category>
+
+<category>
+<pattern>HIKING SOES</pattern>
+<template><srai>HIKING SHOES</srai></template>
+</category>
+
+<category>
+<pattern>_ HIKING SHOES</pattern>
+<template><srai>HIKING SHOES</srai></template>
+</category>
+
+<category>
+<pattern>_ HIKING SHOS</pattern>
+<template><srai>HIKING SHOES</srai></template>
+</category>
+
+<category>
+<pattern>_ HIKING SHEOS</pattern>
+<template><srai>HIKING SHOES</srai></template>
+</category>
+
+<category>
+<pattern>HIKING SHOES UNDER _</pattern>
+<template>
+👟 HIKING SHOES UNDER $<star/>
+❌ No hiking shoes in catalog.
+Closest options:
+  • Kestrel Shoes — $150 | cycling, black
+  • Hiangle Climbing — $160 | climbing
+─────────────
+💬 Try: "climbing shoes"
+</template>
+</category>
+
+<!-- ============================================================ -->
+<!-- Q5 — MULTI-INTENT: BURGUNDY BAGS + HOODIE FOR WOMEN        -->
+<!-- ============================================================ -->
+
+<category>
+<pattern>_ BURGUNDY DUFFEL BAG _ HOODIE _ WOMEN</pattern>
+<template><srai>BURGUNDY DUFFEL BAG AND HOODIE FOR WOMEN</srai></template>
+</category>
+
+<category>
+<pattern>SHOW BURGUNDY DUFFEL BAGS AND HOODIE FOR WOMEN</pattern>
+<template><srai>BURGUNDY DUFFEL BAG AND HOODIE FOR WOMEN</srai></template>
+</category>
+
+<category>
+<pattern>BURGUNDY DUFFEL BAG AND HOODIE FOR WOMEN</pattern>
+<template>
+🔍 Searching: burgundy bag + hoodie for women
+
+👜 DUFFEL BAGS — Burgundy, Women:
+  • Tiro Duffel Bag — $60 | bag, burgundy, women ✅
+
+👕 HOODIES — Women:
+  • Essentials Fleece Hoodie — $65 | hoodie, pink, women ✅
+
+─────────────
+💡 Combined total: $125
+💬 Try: "show all clothing" | "show all accessories"
+</template>
+</category>
+
+<category>
+<pattern>BURGUNDY DUFFEL BAGS AND HOODIE FOR WOMEN</pattern>
+<template><srai>BURGUNDY DUFFEL BAG AND HOODIE FOR WOMEN</srai></template>
+</category>
+
+<category>
+<pattern>_ BURGUNDY _ BAG _ HOODIE _</pattern>
+<template><srai>BURGUNDY DUFFEL BAG AND HOODIE FOR WOMEN</srai></template>
+</category>
+
+<category>
+<pattern>BURGUNDY HOODIE</pattern>
+<template>
+👕 BURGUNDY HOODIE
+❌ No burgundy hoodie in stock.
+Nearest match:
+  • Tiro Windbreaker — $60 | jacket, black
+─────────────
+💬 Try: "black hoodie" | "show all clothing"
+</template>
+</category>
+
+<category>
+<pattern>DUFFEL BAG</pattern>
+<template>
+🎒 DUFFEL BAGS  (2 items)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Linear Duffel Bag — $55 | bag, black
+  • Tiro Duffel Bag — $60 | bag, burgundy, women
+─────────────
+💬 Try: "black bag" | "burgundy duffel bags for women"
+</template>
+</category>
+
+<category>
+<pattern>_ DUFFEL BAG _</pattern>
+<template>
+🎒 DUFFEL BAGS  (2 items)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Linear Duffel Bag — $55 | bag, black
+  • Tiro Duffel Bag — $60 | bag, burgundy, women
+─────────────
+💬 Try: "black bag" | "burgundy duffel bags for women"
+</template>
+</category>
+
+<category>
+<pattern>BAG</pattern>
+<template><srai>DUFFEL BAG</srai></template>
+</category>
+
+<category>
+<pattern>BAGS</pattern>
+<template><srai>DUFFEL BAG</srai></template>
+</category>
+
+<!-- ============================================================ -->
+<!-- Q6 — CHEAP SNEAKERS FOR GYM                                 -->
+<!-- ============================================================ -->
+
+<category>
+<pattern>CHEAP SNEAKERS FOR GYM</pattern>
+<template>
+👟 CHEAP GYM SNEAKERS  (2 items)
+  • Runfalcon — $70 | running, white
+  • Pureboost 21 — $91 | running, black
+─────────────
+💬 Try: "gym shoes under 80"
+</template>
+</category>
+
+<category>
+<pattern>_ CHEAP SNEAKERS FOR GYM</pattern>
+<template><srai>CHEAP SNEAKERS FOR GYM</srai></template>
+</category>
+
+<category>
+<pattern>CHEAP GYM SNEAKERS</pattern>
+<template><srai>CHEAP SNEAKERS FOR GYM</srai></template>
+</category>
+
+<category>
+<pattern>AFFORDABLE SNEAKERS FOR GYM</pattern>
+<template><srai>CHEAP SNEAKERS FOR GYM</srai></template>
+</category>
+
+<category>
+<pattern>SNEAKERS FOR GYM</pattern>
+<template><srai>CHEAP SNEAKERS FOR GYM</srai></template>
+</category>
+
+<category>
+<pattern>GYM SNEAKERS</pattern>
+<template><srai>CHEAP SNEAKERS FOR GYM</srai></template>
+</category>
+
+<category>
+<pattern>I WANT CHEAP SNEAKERS FOR GYM</pattern>
+<template><srai>CHEAP SNEAKERS FOR GYM</srai></template>
+</category>
+
+<category>
+<pattern>I NEED CHEAP SNEAKERS FOR GYM</pattern>
+<template><srai>CHEAP SNEAKERS FOR GYM</srai></template>
+</category>
+
+<category>
+<pattern>CAN I GET CHEAP SNEAKERS FOR GYM</pattern>
+<template><srai>CHEAP SNEAKERS FOR GYM</srai></template>
+</category>
+
+<category>
+<pattern>I WANT _ SNEAKERS FOR GYM</pattern>
+<template><srai>CHEAP SNEAKERS FOR GYM</srai></template>
+</category>
+
+<category>
+<pattern>I NEED _ SNEAKERS FOR GYM</pattern>
+<template><srai>CHEAP SNEAKERS FOR GYM</srai></template>
+</category>
+
+<category>
+<pattern>CHEAP SNEAKERS FOR GYM UNDER _</pattern>
+<template>
+👟 CHEAP GYM SNEAKERS UNDER $<star/>  (2 items)
+  • Runfalcon — $70 | running, white
+  • Pureboost 21 — $91 | running, black
+─────────────
+💬 Try: "running shoes"
+</template>
+</category>
+
+<!-- ============================================================ -->
+<!-- Q7 — AMBIGUOUS: COMFORTABLE FOR DAILY USE, NOT TOO EXPENSIVE-->
+<!-- ============================================================ -->
+
+<category>
+<pattern>I WANT SOMETHING COMFORTABLE FOR DAILY USE BUT NOT TOO EXPENSIVE</pattern>
+<template><srai>COMFORTABLE DAILY</srai></template>
+</category>
+
+<category>
+<pattern>I NEED SOMETHING COMFORTABLE FOR DAILY USE BUT NOT TOO EXPENSIVE</pattern>
+<template><srai>COMFORTABLE DAILY</srai></template>
+</category>
+
+<category>
+<pattern>_ COMFORTABLE FOR DAILY USE BUT NOT TOO EXPENSIVE</pattern>
+<template><srai>COMFORTABLE DAILY</srai></template>
+</category>
+
+<category>
+<pattern>_ COMFORTABLE _ DAILY USE _ NOT TOO EXPENSIVE</pattern>
+<template><srai>COMFORTABLE DAILY</srai></template>
+</category>
+
+<category>
+<pattern>COMFORTABLE FOR DAILY USE</pattern>
+<template><srai>COMFORTABLE DAILY</srai></template>
+</category>
+
+<category>
+<pattern>SOMETHING COMFORTABLE FOR DAILY USE</pattern>
+<template><srai>COMFORTABLE DAILY</srai></template>
+</category>
+
+<category>
+<pattern>COMFORTABLE DAILY</pattern>
+<template>
+😊 COMFORTABLE DAILY PICKS  (budget-friendly)
+
+👟 Shoes:
+  • Superstar — $50 | casual, white
+  • Lite Racer 2.0 — $56 | casual, black
+  • Runfalcon — $70 | running, white
+
+👕 Clothing:
+  • Essentials Tank Top — $20 | top
+  • Beach Shorts — $40 | shorts
+  • Sculpt Tights — $48 | tights
+
+─────────────
+💡 All picks under $75 for everyday comfort.
+💬 Try: "casual shoes" | "clothing under 50"
+</template>
+</category>
+
+<category>
+<pattern>SOMETHING COMFORTABLE</pattern>
+<template><srai>COMFORTABLE DAILY</srai></template>
+</category>
+
+<category>
+<pattern>I WANT SOMETHING COMFORTABLE</pattern>
+<template><srai>COMFORTABLE DAILY</srai></template>
+</category>
+
+<category>
+<pattern>I NEED SOMETHING COMFORTABLE</pattern>
+<template><srai>COMFORTABLE DAILY</srai></template>
+</category>
+
+<category>
+<pattern>_ COMFORTABLE _ DAILY _</pattern>
+<template><srai>COMFORTABLE DAILY</srai></template>
+</category>
+
+<category>
+<pattern>AFFORDABLE DAILY SHOES</pattern>
+<template><srai>COMFORTABLE DAILY</srai></template>
+</category>
+
+<category>
+<pattern>COMFORTABLE SHOES</pattern>
+<template>
+👟 COMFORTABLE SHOES  (everyday picks)
+  • Superstar — $50 | casual, white
+  • Lite Racer 2.0 — $56 | casual, black
+  • Runfalcon — $70 | running, white
+─────────────
+💬 Try: "casual shoes" | "shoes under 80"
+</template>
+</category>
+
+<!-- ============================================================ -->
+<!-- Q8 — MULTI-PRODUCT: PINK HOODIE + BLACK BAG UNDER 200      -->
+<!-- ============================================================ -->
+
+<category>
+<pattern>FIND ME A PINK HOODIE AND A BLACK BAG UNDER 200</pattern>
+<template>
+🔍 Searching: pink hoodie + black bag under $200
+
+👕 PINK HOODIE:
+  • Essentials Fleece Hoodie — $65 | hoodie, pink, women ✅
+
+👜 BLACK BAG:
+  • Linear Duffel Bag — $55 | bag, black ✅
+
+─────────────
+💡 Combined total: $120 — well under your $200 budget!
+💬 Try: "show all clothing" | "show all accessories"
+</template>
+</category>
+
+<category>
+<pattern>_ PINK HOODIE AND _ BLACK BAG UNDER _</pattern>
+<template>
+🔍 Searching: pink hoodie + black bag under $<star index="3"/>
+
+👕 PINK HOODIE:
+  • Essentials Fleece Hoodie — $65 | hoodie, pink, women ✅
+
+👜 BLACK BAG:
+  • Linear Duffel Bag — $55 | bag, black ✅
+
+─────────────
+💡 Combined total: $120 — well under your $<star index="3"/> budget!
+💬 Try: "show all clothing" | "show all accessories"
+</template>
+</category>
+
+<category>
+<pattern>PINK HOODIE AND BLACK BAG UNDER _</pattern>
+<template>
+🔍 Searching: pink hoodie + black bag under $<star/>
+
+👕 PINK HOODIE:
+  • Essentials Fleece Hoodie — $65 | hoodie, pink, women ✅
+
+👜 BLACK BAG:
+  • Linear Duffel Bag — $55 | bag, black ✅
+
+─────────────
+💡 Combined total: $120 — well under your $<star/> budget!
+💬 Try: "show all clothing" | "show all accessories"
+</template>
+</category>
+
+<category>
+<pattern>PINK HOODIE AND BLACK BAG UNDER 200</pattern>
+<template>
+🔍 Searching: pink hoodie + black bag under $200
+
+👕 PINK HOODIE:
+  • Essentials Fleece Hoodie — $65 | hoodie, pink, women ✅
+
+👜 BLACK BAG:
+  • Linear Duffel Bag — $55 | bag, black ✅
+
+─────────────
+💡 Combined total: $120 — well under your $200 budget!
+💬 Try: "show all clothing" | "show all accessories"
+</template>
+</category>
+
+<category>
+<pattern>PINK HOODIE</pattern>
+<template>
+👕 PINK HOODIE  (1 item)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Essentials Fleece Hoodie — $65 | hoodie, pink, women
+─────────────
+💬 Try: "show all clothing" | "pink hoodie and black bag under 200"
+</template>
+</category>
+
+<category>
+<pattern>BLACK BAG</pattern>
+<template>
+👜 BLACK BAG  (1 item)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Linear Duffel Bag — $55 | bag, black
+─────────────
+💬 Try: "show all accessories" | "pink hoodie and black bag under 200"
+</template>
+</category>
+
+<category>
+<pattern>LINEAR DUFFEL BAG</pattern>
+<template>
+👜 LINEAR DUFFEL BAG
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Price    : $55
+  Color    : Black
+  Category : Accessories — Bag
+─────────────
+💬 Try: "show all accessories" | "black bag"
+</template>
+</category>
+
+<category>
+<pattern>_ LINEAR DUFFEL BAG _</pattern>
+<template>
+👜 LINEAR DUFFEL BAG
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Price    : $55
+  Color    : Black
+  Category : Accessories — Bag
+─────────────
+💬 Try: "show all accessories" | "black bag"
+</template>
+</category>
+
+<category>
+<pattern>ESSENTIALS FLEECE HOODIE</pattern>
+<template>
+👕 ESSENTIALS FLEECE HOODIE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Price    : $65
+  Color    : Pink
+  Category : Clothing — Hoodie
+  For      : Women
+─────────────
+💬 Try: "show all clothing" | "pink hoodie"
+</template>
+</category>
+
+<category>
+<pattern>_ ESSENTIALS FLEECE HOODIE _</pattern>
+<template>
+👕 ESSENTIALS FLEECE HOODIE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Price    : $65
+  Color    : Pink
+  Category : Clothing — Hoodie
+  For      : Women
+─────────────
+💬 Try: "show all clothing" | "pink hoodie"
+</template>
+</category>
+
+<!-- ============================================================ -->
+<!-- Q9 — INCOMPLETE QUERY: SOMETHING NICE FOR GYM               -->
+<!-- ============================================================ -->
+
+<category>
+<pattern>SOMETHING NICE FOR GYM</pattern>
+<template><srai>GYM PICKS</srai></template>
+</category>
+
+<category>
+<pattern>_ NICE FOR GYM</pattern>
+<template><srai>GYM PICKS</srai></template>
+</category>
+
+<category>
+<pattern>SOMETHING FOR GYM</pattern>
+<template><srai>GYM PICKS</srai></template>
+</category>
+
+<category>
+<pattern>WHAT TO WEAR TO THE GYM</pattern>
+<template><srai>GYM PICKS</srai></template>
+</category>
+
+<category>
+<pattern>GYM OUTFIT</pattern>
+<template><srai>GYM PICKS</srai></template>
+</category>
+
+<category>
+<pattern>GYM GEAR</pattern>
+<template><srai>GYM PICKS</srai></template>
+</category>
+
+<category>
+<pattern>I WANT SOMETHING NICE FOR GYM</pattern>
+<template><srai>GYM PICKS</srai></template>
+</category>
+
+<category>
+<pattern>I NEED SOMETHING FOR GYM</pattern>
+<template><srai>GYM PICKS</srai></template>
+</category>
+
+<category>
+<pattern>WHAT SHOULD I WEAR TO THE GYM</pattern>
+<template><srai>GYM PICKS</srai></template>
+</category>
+
+<category>
+<pattern>RECOMMEND SOMETHING FOR GYM</pattern>
+<template><srai>GYM PICKS</srai></template>
+</category>
+
+<category>
+<pattern>_ RECOMMEND _ GYM</pattern>
+<template><srai>GYM PICKS</srai></template>
+</category>
+
+<category>
+<pattern>GYM PICKS</pattern>
+<template>
+🏋️ GYM PICKS  (top recommendations)
+
+👟 Shoes:
+  • Runfalcon — $70 | running, white
+  • Pureboost 21 — $91 | running, black
+
+👕 Clothing:
+  • Sculpt Tights — $48 | tights
+  • Biker Short Tights — $60 | tights
+  • Tiro Windbreaker — $60 | jacket, black
+
+─────────────
+💡 Full gym bundle from ~$118.
+💬 Try: "gym shoes" | "tights"
+</template>
+</category>
+
+<!-- ============================================================ -->
+<!-- CROPPED LETTER HOODIE — WHITE HOODIE QUERIES               -->
+<!-- ============================================================ -->
+
+<category>
+<pattern>AFFORDABLE WHITE HOODIE UNDER 100</pattern>
+<template>
+👕 AFFORDABLE WHITE HOODIE UNDER $100  (1 item)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Cropped Letter Hoodie — $52 | hoodie, white ★ 4.2
+    ✅ Great value — well under budget!
+─────────────
+💡 $48 under your $100 budget.
+💬 Try: "show all clothing" | "white clothing"
+</template>
+</category>
+
+<category>
+<pattern>_ AFFORDABLE WHITE HOODIE UNDER 100</pattern>
+<template>
+👕 AFFORDABLE WHITE HOODIE UNDER $100  (1 item)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Cropped Letter Hoodie — $52 | hoodie, white ★ 4.2
+    ✅ Great value — well under budget!
+─────────────
+💡 $48 under your $100 budget.
+💬 Try: "show all clothing" | "white clothing"
+</template>
+</category>
+
+<category>
+<pattern>AFFORDABLE WHITE HOODIE UNDER _</pattern>
+<template>
+👕 AFFORDABLE WHITE HOODIE UNDER $<star/>  (1 item)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Cropped Letter Hoodie — $52 | hoodie, white ★ 4.2
+─────────────
+💬 Try: "show all clothing" | "hoodie"
+</template>
+</category>
+
+<category>
+<pattern>_ AFFORDABLE WHITE HOODIE UNDER _</pattern>
+<template>
+👕 AFFORDABLE WHITE HOODIE UNDER $<star index="2"/>  (1 item)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Cropped Letter Hoodie — $52 | hoodie, white ★ 4.2
+─────────────
+💬 Try: "show all clothing" | "hoodie"
+</template>
+</category>
+
+<category>
+<pattern>WHITE HOODIE UNDER 100</pattern>
+<template>
+👕 WHITE HOODIE UNDER $100  (1 item)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Cropped Letter Hoodie — $52 | hoodie, white ★ 4.2
+    ✅ Great value — well under budget!
+─────────────
+💡 $48 under your $100 budget.
+💬 Try: "show all clothing" | "white clothing"
+</template>
+</category>
+
+<category>
+<pattern>_ WHITE HOODIE UNDER 100</pattern>
+<template>
+👕 WHITE HOODIE UNDER $100  (1 item)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Cropped Letter Hoodie — $52 | hoodie, white ★ 4.2
+    ✅ Great value — well under budget!
+─────────────
+💡 $48 under your $100 budget.
+💬 Try: "show all clothing" | "white clothing"
+</template>
+</category>
+
+<category>
+<pattern>WHITE HOODIE UNDER _</pattern>
+<template>
+👕 WHITE HOODIE UNDER $<star/>  (1 item)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Cropped Letter Hoodie — $52 | hoodie, white ★ 4.2
+─────────────
+💬 Try: "show all clothing" | "hoodie"
+</template>
+</category>
+
+<category>
+<pattern>_ WHITE HOODIE UNDER _</pattern>
+<template>
+👕 WHITE HOODIE UNDER $<star index="2"/>  (1 item)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Cropped Letter Hoodie — $52 | hoodie, white ★ 4.2
+─────────────
+💬 Try: "show all clothing" | "hoodie"
+</template>
+</category>
+
+<category>
+<pattern>WHITE HOODIE</pattern>
+<template>
+👕 WHITE HOODIE  (1 item)
+  • Cropped Letter Hoodie — $52 | hoodie, white ★ 4.2
+─────────────
+💬 Try: "show all clothing" | "hoodie under 100"
+</template>
+</category>
+
+<category>
+<pattern>_ WHITE HOODIE</pattern>
+<template>
+👕 WHITE HOODIE  (1 item)
+  • Cropped Letter Hoodie — $52 | hoodie, white ★ 4.2
+─────────────
+💬 Try: "show all clothing" | "hoodie under 100"
+</template>
+</category>
+
+<category>
+<pattern>CROPPED LETTER HOODIE</pattern>
+<template>
+👕 CROPPED LETTER HOODIE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Price    : $52
+  Color    : White
+  Category : Clothing — Hoodie
+  Rating   : ★ 4.2 / 5
+─────────────
+💬 Try: "white hoodie" | "show all clothing"
+</template>
+</category>
+
+<category>
+<pattern>_ CROPPED LETTER HOODIE _</pattern>
+<template><srai>CROPPED LETTER HOODIE</srai></template>
+</category>
+
+<!-- ============================================================ -->
+<!-- BURGUNDY DUFFEL BAGS FOR WOMEN                             -->
+<!-- ============================================================ -->
+
+<category>
+<pattern>SHOW BURGUNDY DUFFEL BAGS FOR WOMEN</pattern>
+<template>
+👜 BURGUNDY DUFFEL BAGS FOR WOMEN  (1 item)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Tiro Duffel Bag — $60 | bag, burgundy, women
+─────────────
+💡 Available in burgundy for women.
+💬 Try: "show all accessories" | "burgundy duffel bags for women"
+</template>
+</category>
+
+<category>
+<pattern>_ SHOW BURGUNDY DUFFEL BAGS FOR WOMEN</pattern>
+<template>
+👜 BURGUNDY DUFFEL BAGS FOR WOMEN  (1 item)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Tiro Duffel Bag — $60 | bag, burgundy, women
+─────────────
+💡 Available in burgundy for women.
+💬 Try: "show all accessories" | "burgundy duffel bags for women"
+</template>
+</category>
+
+<category>
+<pattern>BURGUNDY DUFFEL BAGS FOR WOMEN</pattern>
+<template>
+👜 BURGUNDY DUFFEL BAGS FOR WOMEN  (1 item)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Tiro Duffel Bag — $60 | bag, burgundy, women
+─────────────
+💡 Available in burgundy for women.
+💬 Try: "show all accessories" | "burgundy duffel bags for women"
+</template>
+</category>
+
+<category>
+<pattern>_ BURGUNDY DUFFEL BAGS FOR WOMEN</pattern>
+<template>
+👜 BURGUNDY DUFFEL BAGS FOR WOMEN  (1 item)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Tiro Duffel Bag — $60 | bag, burgundy, women
+─────────────
+💡 Available in burgundy for women.
+💬 Try: "show all accessories" | "burgundy duffel bags for women"
+</template>
+</category>
+
+<category>
+<pattern>BURGUNDY DUFFEL BAG FOR WOMEN</pattern>
+<template>
+👜 BURGUNDY DUFFEL BAGS FOR WOMEN  (1 item)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Tiro Duffel Bag — $60 | bag, burgundy, women
+─────────────
+💡 Available in burgundy for women.
+💬 Try: "show all accessories" | "burgundy duffel bags for women"
+</template>
+</category>
+
+<category>
+<pattern>_ BURGUNDY DUFFEL BAG FOR WOMEN _</pattern>
+<template>
+👜 BURGUNDY DUFFEL BAGS FOR WOMEN  (1 item)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Tiro Duffel Bag — $60 | bag, burgundy, women
+─────────────
+💡 Available in burgundy for women.
+💬 Try: "show all accessories" | "burgundy duffel bags for women"
+</template>
+</category>
+
+<category>
+<pattern>BURGUNDY BAG FOR WOMEN</pattern>
+<template>
+👜 BURGUNDY DUFFEL BAGS FOR WOMEN  (1 item)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Tiro Duffel Bag — $60 | bag, burgundy, women
+─────────────
+💡 Available in burgundy for women.
+💬 Try: "show all accessories" | "burgundy duffel bags for women"
+</template>
+</category>
+
+<category>
+<pattern>_ BURGUNDY BAG FOR WOMEN _</pattern>
+<template>
+👜 BURGUNDY DUFFEL BAGS FOR WOMEN  (1 item)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Tiro Duffel Bag — $60 | bag, burgundy, women
+─────────────
+💡 Available in burgundy for women.
+💬 Try: "show all accessories" | "burgundy duffel bags for women"
+</template>
+</category>
+
+<category>
+<pattern>DUFFEL BAGS FOR WOMEN</pattern>
+<template>
+👜 DUFFEL BAGS FOR WOMEN  (1 item)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Tiro Duffel Bag — $60 | bag, burgundy, women
+─────────────
+💡 Available in burgundy for women.
+💬 Try: "show all accessories" | "burgundy duffel bags for women"
+</template>
+</category>
+
+<category>
+<pattern>_ DUFFEL BAGS FOR WOMEN _</pattern>
+<template>
+👜 DUFFEL BAGS FOR WOMEN  (1 item)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Tiro Duffel Bag — $60 | bag, burgundy, women
+─────────────
+💡 Available in burgundy for women.
+💬 Try: "show all accessories" | "burgundy duffel bags for women"
+</template>
+</category>
+
+<category>
+<pattern>BAGS UNDER 70</pattern>
+<template>
+👜 BAGS UNDER $70  (1 item)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Tiro Duffel Bag — $60 | bag, burgundy, women
+─────────────
+💬 Try: "burgundy duffel bags for women" | "show all accessories"
+</template>
+</category>
+
+<category>
+<pattern>BAGS UNDER _</pattern>
+<template>
+👜 BAGS UNDER $<star/>
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Tiro Duffel Bag — $60 | bag, burgundy, women
+─────────────
+💬 Try: "burgundy duffel bags for women" | "show all accessories"
+</template>
+</category>
+
+<category>
+<pattern>_ BAGS UNDER _</pattern>
+<template>
+👜 BAGS UNDER $<star index="2"/>
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Tiro Duffel Bag — $60 | bag, burgundy, women
+─────────────
+💬 Try: "burgundy duffel bags for women" | "show all accessories"
+</template>
+</category>
+
+<category>
+<pattern>TIRO DUFFEL BAG</pattern>
+<template>
+👜 TIRO DUFFEL BAG
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Tiro Duffel Bag — $60 | bag, burgundy, women
+─────────────
+💡 Available in burgundy for women.
+💬 Try: "show all accessories"
+</template>
+</category>
+
+<category>
+<pattern>_ TIRO DUFFEL BAG _</pattern>
+<template>
+👜 TIRO DUFFEL BAG
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Tiro Duffel Bag — $60 | bag, burgundy, women
+─────────────
+💡 Available in burgundy for women.
+💬 Try: "show all accessories"
+</template>
+</category>
+
+<!-- ============================================================ -->
+<!-- FALLBACK                                                     -->
+<!-- ============================================================ -->
+
+<category>
+<pattern>*</pattern>
+<template>
+🤔 Didn't catch that. Try:
+
+  • "show all products"
+  • "black shoes under 100"
+  • "running shoes under 100"
+  • "cheap running shoes"
+  • "shoes under 150" → "more"
+
+💬 Type "help" for the full guide.
+</template>
+</category>
+
+</aiml>
